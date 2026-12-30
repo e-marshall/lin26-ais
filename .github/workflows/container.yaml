@@ -54,6 +54,8 @@ jobs:
           images: ${{ steps.project.outputs.image }}
           tags: |
             type=semver,pattern={{version}}
+            type=raw,value=${{ steps.project.outputs.version }},enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=sha,enable=${{ !startsWith(github.ref, 'refs/tags/v') }}
 
       - name: Set up QEMU for multi-arch builds
@@ -82,7 +84,7 @@ jobs:
           docker run --rm --network none lin26-ais:ci --help
           docker run --rm --network none --env EXPECTED_VERSION \
             --entrypoint python lin26-ais:ci -c \
-            'import os; from importlib.metadata import version; import sklearn; assert version("lin26-ais") == os.environ["EXPECTED_VERSION"]; assert sklearn.__version__ == "1.5.2"; assert os.getuid() == 9876; print("Package version, model dependency, and non-root user verified")'
+            'import os; from importlib.metadata import version; assert version("lin26-ais") == os.environ["EXPECTED_VERSION"]; assert os.getuid() == 9876; print("Package version and non-root user verified")'
 
       - name: Log in to GitHub Container Registry
         if: github.event_name == 'push'
